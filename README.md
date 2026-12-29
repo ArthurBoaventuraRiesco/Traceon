@@ -105,6 +105,15 @@ curl -X POST -F 'file=@application.log' 'http://localhost:8080/api/logs/analyze/
 
 As mensagens são delimitadas por aspas e as aspas internas são duplicadas. Prefixos potencialmente interpretados como fórmulas de planilha recebem um apóstrofo como medida preventiva; isso pode alterar a representação da mensagem exportada. O CSV não inclui estatísticas agregadas nem grupos de erros nesta etapa.
 
+## Histórico de análises
+
+Cada processamento bem-sucedido de um arquivo (registros, grupos de erros, estatísticas ou exportação CSV) cria um registro no histórico, com identificador UUID, data/hora UTC, tipo de operação e estatísticas do arquivo completo, antes dos filtros. Requisições inválidas não geram registros. Arquivos válidos sem linhas reconhecidas geram estatísticas zeradas.
+
+- `GET /api/logs/history`: lista os registros do mais recente ao mais antigo.
+- `GET /api/logs/history/{id}`: consulta um registro pelo UUID; retorna HTTP 404 se não existir.
+
+O MVP armazena somente os 100 registros mais recentes em memória por instância da API. O histórico é perdido quando a aplicação reinicia. Não são armazenados nomes de arquivos, mensagens, conteúdo bruto ou termos de pesquisa. Trata-se de um histórico compartilhado, sem autenticação nesta etapa; utilize apenas dados sintéticos em ambiente de desenvolvimento.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.

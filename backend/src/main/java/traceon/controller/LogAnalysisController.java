@@ -11,11 +11,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import traceon.analyzer.LogAnalyzer;
+import traceon.model.AnalysisOperation;
 import traceon.model.LogEntry;
 import traceon.model.LogErrorGroup;
 import traceon.model.LogLevel;
 import traceon.model.LogStatistics;
 import traceon.service.CsvReportService;
+import traceon.service.LogAnalysisHistoryService;
 import traceon.service.LogFileService;
 
 import java.io.IOException;
@@ -33,10 +35,14 @@ public class LogAnalysisController {
 
     private final CsvReportService csvReports;
 
-    public LogAnalysisController(LogFileService logFiles, LogAnalyzer analyzer, CsvReportService csvReports) {
+    private final LogAnalysisHistoryService history;
+
+    public LogAnalysisController(LogFileService logFiles, LogAnalyzer analyzer,
+                                 CsvReportService csvReports, LogAnalysisHistoryService history) {
         this.logFiles = logFiles;
         this.analyzer = analyzer;
         this.csvReports = csvReports;
+        this.history = history;
     }
 
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -44,7 +50,10 @@ public class LogAnalysisController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "level", required = false) LogLevel level,
             @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
-        return filterEntries(readEntries(file), level, keyword);
+        var entries = readEntries(file);
+        var filtered = filterEntries(entries, level, keyword);
+        history.record(AnalysisOperation.RECORDS, analyzer.calculateStatistics(entries));
+        return filtered;
     }
 
     @PostMapping(path = "/analyze/export/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
@@ -53,12 +62,14 @@ public class LogAnalysisController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "level", required = false) LogLevel level,
             @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
-        var entries = filterEntries(readEntries(file), level, keyword);
+        var entries = readEntries(file);
+        var csv = csvReports.export(filterEntries(entries, level, keyword));
+        history.record(AnalysisOperation.CSV_EXPORT, analyzer.calculateStatistics(entries));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=traceon-report.csv")
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(csvReports.export(entries));
+                .body(csv);
     }
 
     private List<LogEntry> filterEntries(List<LogEntry> entries, LogLevel level, String keyword) {
@@ -76,12 +87,17 @@ public class LogAnalysisController {
 
     @PostMapping(path = "/analyze/error-groups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<LogErrorGroup> groupErrors(@RequestParam("file") MultipartFile file) throws IOException {
-        return analyzer.groupErrors(readEntries(file));
+        var entries = readEntries(file);
+        var groups = analyzer.groupErrors(entries);
+        history.record(AnalysisOperation.ERROR_GROUPS, analyzer.calculateStatistics(entries));
+        return groups;
     }
 
     @PostMapping(path = "/analyze/statistics", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public LogStatistics statistics(@RequestParam("file") MultipartFile file) throws IOException {
-        return analyzer.calculateStatistics(readEntries(file));
+        var statistics = analyzer.calculateStatistics(readEntries(file));
+        history.record(AnalysisOperation.STATISTICS, statistics);
+        return statistics;
     }
 
     private List<LogEntry> readEntries(MultipartFile file) throws IOException {
