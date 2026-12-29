@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import traceon.analyzer.LogAnalyzer;
 import traceon.model.LogEntry;
+import traceon.model.LogErrorGroup;
 import traceon.model.LogLevel;
 import traceon.service.LogFileService;
 
@@ -23,8 +25,11 @@ public class LogAnalysisController {
 
     private final LogFileService logFiles;
 
-    public LogAnalysisController(LogFileService logFiles) {
+    private final LogAnalyzer analyzer;
+
+    public LogAnalysisController(LogFileService logFiles, LogAnalyzer analyzer) {
         this.logFiles = logFiles;
+        this.analyzer = analyzer;
     }
 
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -32,18 +37,27 @@ public class LogAnalysisController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "level", required = false) LogLevel level,
             @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
-        try {
-            var entries = logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
-            var searchTerm = keyword.strip().toLowerCase(Locale.ROOT);
-            if (level == null && searchTerm.isEmpty()) {
-                return entries;
-            }
+        var entries = readEntries(file);
+        var searchTerm = keyword.strip().toLowerCase(Locale.ROOT);
+        if (level == null && searchTerm.isEmpty()) {
+            return entries;
+        }
 
-            return entries.stream()
-                    .filter(entry -> level == null || entry.level() == level)
-                    .filter(entry -> searchTerm.isEmpty()
-                            || entry.message().toLowerCase(Locale.ROOT).contains(searchTerm))
-                    .toList();
+        return entries.stream()
+                .filter(entry -> level == null || entry.level() == level)
+                .filter(entry -> searchTerm.isEmpty()
+                        || entry.message().toLowerCase(Locale.ROOT).contains(searchTerm))
+                .toList();
+    }
+
+    @PostMapping(path = "/analyze/error-groups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public List<LogErrorGroup> groupErrors(@RequestParam("file") MultipartFile file) throws IOException {
+        return analyzer.groupErrors(readEntries(file));
+    }
+
+    private List<LogEntry> readEntries(MultipartFile file) throws IOException {
+        try {
+            return logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
         } catch (CharacterCodingException exception) {

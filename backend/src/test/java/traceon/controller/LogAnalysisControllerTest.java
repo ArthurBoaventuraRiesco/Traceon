@@ -60,6 +60,37 @@ class LogAnalysisControllerTest {
     }
 
     @Test
+    void groupsErrorsIgnoringCaseAndWhitespaceAndOrdersByCount() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 ERROR Falha 500
+                2026-12-01 08:01:00 ERROR Falha 404
+                2026-12-01 08:02:00 INFO Falha 500
+                2026-12-01 08:03:00 ERROR FALHA   404
+                2026-12-01 08:04:00 ERROR Falha 503
+                linha fora do formato
+                """.getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE + "/error-groups").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].message").value("Falha 404"))
+                .andExpect(jsonPath("$[0].count").value(2))
+                .andExpect(jsonPath("$[1].message").value("Falha 500"))
+                .andExpect(jsonPath("$[1].count").value(1))
+                .andExpect(jsonPath("$[2].message").value("Falha 503"));
+    }
+
+    @Test
+    void returnsNoGroupsWhenTheLogHasNoErrors() throws Exception {
+        var file = new MockMultipartFile("file", "application.txt", "text/plain",
+                "2026-12-01 08:00:00 INFO Aplicação iniciada".getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE + "/error-groups").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void filtersByLevelAndPreservesOrder() throws Exception {
         var file = new MockMultipartFile("file", "application.log", "text/plain", """
                 2026-12-01 08:00:00 ERROR Primeira falha
