@@ -1,0 +1,116 @@
+package traceon.controller;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class LogAnalysisControllerTest {
+
+    private static final String ROUTE = "/api/logs/analyze";
+
+    @Autowired
+    private WebApplicationContext applicationContext;
+
+    @LocalServerPort
+    private int port;
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext).build();
+    }
+
+    @Test
+    void returnsValidEntriesInOrder() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 INFO Aplicação iniciada
+                linha fora do formato
+                2026-12-01 08:01:00 ERROR Falha ao carregar o catálogo
+                """.getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE).file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].timestamp").value("2026-12-01T08:00:00"))
+                .andExpect(jsonPath("$[0].level").value("INFO"))
+                .andExpect(jsonPath("$[0].message").value("Aplicação iniciada"))
+                .andExpect(jsonPath("$[1].level").value("ERROR"))
+                .andExpect(jsonPath("$[1].message").value("Falha ao carregar o catálogo"));
+    }
+
+    @Test
+    void returnsAnEmptyListForAnEmptyFile() throws Exception {
+        var file = new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]);
+
+        mockMvc.perform(multipart(ROUTE).file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void rejectsRequestsWithoutAFile() throws Exception {
+        mockMvc.perform(multipart(ROUTE))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsUnsupportedFileExtensions() throws Exception {
+        var file = new MockMultipartFile("file", "application.csv", "text/csv", new byte[0]);
+
+        mockMvc.perform(multipart(ROUTE).file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsInvalidUtf8() throws Exception {
+        var file = new MockMultipartFile("file", "invalid.log", "text/plain", new byte[] {(byte) 0xFF});
+
+        mockMvc.perform(multipart(ROUTE).file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsFilesLargerThanOneMegabyte() throws Exception {
+        var boundary = "traceon-test-boundary";
+        var header = "--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"file\"; filename=\"oversized.log\"\r\n"
+                + "Content-Type: text/plain\r\n\r\n";
+        var footer = "\r\n--" + boundary + "--\r\n";
+        var body = HttpRequest.BodyPublishers.ofByteArrays(List.of(
+                header.getBytes(StandardCharsets.US_ASCII),
+                new byte[1024 * 1024 + 1],
+                footer.getBytes(StandardCharsets.US_ASCII)
+        ));
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + ROUTE))
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(body)
+                .build();
+
+        try (var client = HttpClient.newHttpClient()) {
+            var response = client.send(request, HttpResponse.BodyHandlers.discarding());
+            assertEquals(413, response.statusCode());
+        }
+    }
+}

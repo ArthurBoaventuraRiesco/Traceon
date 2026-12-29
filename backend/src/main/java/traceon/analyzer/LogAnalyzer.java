@@ -1,5 +1,7 @@
 package traceon.analyzer;
 
+import org.springframework.stereotype.Component;
+
 import traceon.model.LogEntry;
 import traceon.model.LogLevel;
 
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+@Component
 public class LogAnalyzer {
 
     private static final Pattern LOG_LINE = Pattern.compile(
