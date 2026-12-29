@@ -72,6 +72,25 @@ traceon/
 5. Os resultados são organizados e disponibilizados para consulta.
 6. O usuário pode gerar relatórios com os resultados encontrados.
 
+## Estatísticas de logs
+
+O endpoint `POST /api/logs/analyze/statistics` recebe um arquivo `.log` ou `.txt` UTF-8 no campo multipart `file`.
+
+Exemplo de resposta:
+
+```json
+{
+  "totalLogs": 4,
+  "infoCount": 1,
+  "warnCount": 1,
+  "errorCount": 1,
+  "debugCount": 1,
+  "errorPercentage": 25.0
+}
+```
+
+A contagem considera apenas registros interpretados pelo analisador. O percentual de erros é arredondado para duas casas decimais e vale zero quando não há registros válidos.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.

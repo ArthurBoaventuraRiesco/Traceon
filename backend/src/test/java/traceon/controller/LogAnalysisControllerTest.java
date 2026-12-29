@@ -42,6 +42,54 @@ class LogAnalysisControllerTest {
     }
 
     @Test
+    void returnsStatisticsForValidEntriesOnly() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 INFO Started
+                invalid line
+                2026-12-01 08:01:00 WARN Slow request
+                2026-12-01 08:02:00 ERROR Request failed
+                2026-12-01 08:03:00 DEBUG Processing
+                """.getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE + "/statistics").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalLogs").value(4))
+                .andExpect(jsonPath("$.infoCount").value(1))
+                .andExpect(jsonPath("$.warnCount").value(1))
+                .andExpect(jsonPath("$.errorCount").value(1))
+                .andExpect(jsonPath("$.debugCount").value(1))
+                .andExpect(jsonPath("$.errorPercentage").value(25.0));
+    }
+
+    @Test
+    void returnsZeroStatisticsWhenNoEntriesCanBeParsed() throws Exception {
+        var file = new MockMultipartFile("file", "application.txt", "text/plain",
+                "invalid line".getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE + "/statistics").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalLogs").value(0))
+                .andExpect(jsonPath("$.infoCount").value(0))
+                .andExpect(jsonPath("$.warnCount").value(0))
+                .andExpect(jsonPath("$.errorCount").value(0))
+                .andExpect(jsonPath("$.debugCount").value(0))
+                .andExpect(jsonPath("$.errorPercentage").value(0.0));
+    }
+
+    @Test
+    void rejectsUnsupportedFileForStatistics() throws Exception {
+        var file = new MockMultipartFile("file", "application.csv", "text/plain", new byte[0]);
+        mockMvc.perform(multipart(ROUTE + "/statistics").file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void requiresFileForStatistics() throws Exception {
+        mockMvc.perform(multipart(ROUTE + "/statistics"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void returnsValidEntriesInOrder() throws Exception {
         var file = new MockMultipartFile("file", "application.log", "text/plain", """
                 2026-12-01 08:00:00 INFO Aplicação iniciada

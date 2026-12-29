@@ -12,6 +12,7 @@ import traceon.analyzer.LogAnalyzer;
 import traceon.model.LogEntry;
 import traceon.model.LogErrorGroup;
 import traceon.model.LogLevel;
+import traceon.model.LogStatistics;
 import traceon.service.LogFileService;
 
 import java.io.IOException;
@@ -53,6 +54,11 @@ public class LogAnalysisController {
     @PostMapping(path = "/analyze/error-groups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<LogErrorGroup> groupErrors(@RequestParam("file") MultipartFile file) throws IOException {
         return analyzer.groupErrors(readEntries(file));
+    }
+
+    @PostMapping(path = "/analyze/statistics", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public LogStatistics statistics(@RequestParam("file") MultipartFile file) throws IOException {
+        return analyzer.calculateStatistics(readEntries(file));
     }
 
     private List<LogEntry> readEntries(MultipartFile file) throws IOException {
