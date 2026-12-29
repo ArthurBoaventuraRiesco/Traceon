@@ -1,0 +1,52 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: #e8eef5;
+  background: #101923;
+  font-synthesis: none;
+  color-scheme: dark;
+  text-rendering: optimizeLegibility;
+  --muted: #a4b3c4;
+  --line: #2b3b4c;
+  --accent: #63ddd1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button { font: inherit; }
+.topbar { min-height: 76px; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; background: #131e2a; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 750; letter-spacing: -1.5px; }
+.brand-dot, .accent { color: var(--accent); }
+.brand-mark { width: 36px; height: 36px; border-radius: 9px; background: #203d44; display: grid; align-content: center; gap: 4px; padding: 8px; }
+.brand-mark i { height: 3px; background: var(--accent); border-radius: 2px; }
+.brand-mark i:nth-child(2) { width: 65%; }
+.brand-mark i:nth-child(3) { width: 85%; }
+.topbar-label { color: var(--muted); font-size: 13px; }
+main { max-width: 1040px; margin: 0 auto; padding: clamp(40px, 7vw, 94px) clamp(20px, 5vw, 64px); }
+.intro { margin: 0 0 38px; }
+.eyebrow { color: var(--accent); font-weight: 650; font-size: 13px; letter-spacing: .055em; margin: 0 0 15px; }
+h1 { margin: 0 0 18px; font-size: clamp(34px, 5.5vw, 60px); line-height: 1.08; letter-spacing: -.045em; font-weight: 700; }
+.intro > p:last-child { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0; }
+.panel { max-width: 740px; border: 1px solid var(--line); border-radius: 16px; background: #182532; overflow: hidden; box-shadow: 0 14px 50px #0002; }
+.panel-header { padding: 24px 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.02em; }
+.panel-header p { margin: 0; color: var(--muted); font-size: 14px; }
+.protocol { font-size: 11px; color: #b8c8d9; font-family: ui-monospace, monospace; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; white-space: nowrap; }
+.status-area { padding: 28px 28px 20px; }
+.status-line { display: flex; align-items: center; gap: 11px; font-size: 17px; }
+.status-dot { width: 10px; height: 10px; border-radius: 100%; background: #f7cb71; box-shadow: 0 0 0 5px #f7cb7119; }
+.online .status-dot { background: #63ddd1; box-shadow: 0 0 0 5px #63ddd119; }
+.offline .status-dot { background: #ffa4a2; box-shadow: 0 0 0 5px #ffa4a219; }
+.status-area p { color: var(--muted); line-height: 1.6; font-size: 14px; margin: 13px 0 0; }
+.details { margin: 0 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+dt { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.method { display: inline-block; color: var(--accent); font-size: 11px; font-weight: 750; margin-right: 9px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.panel-footer { padding: 18px 28px; border-top: 1px solid var(--line); background: #15212e; }
+button { background: var(--accent); color: #102b2c; font-weight: 700; font-size: 14px; border: 0; border-radius: 8px; padding: 12px 17px; cursor: pointer; }
+button:hover:not(:disabled) { background: #a0f5ec; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+button:disabled { opacity: .55; cursor: wait; }
+.help { max-width: 740px; margin-top: 22px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 12px; }
+.help h2 { font-size: 15px; }
+pre { margin-bottom: 0; font-size: 13px; color: var(--accent); line-height: 1.7; overflow-x: auto; }
+@media (max-width: 520px) { .topbar { min-height: 64px; } .brand { font-size: 23px; } .topbar-label { font-size: 12px; } .desktop-break { display: none; } .panel-header, .status-area, .panel-footer { padding-left: 20px; padding-right: 20px; } .details { margin: 0 20px; grid-template-columns: 1fr; } .protocol { display: none; } .panel-footer button { width: 100%; } }

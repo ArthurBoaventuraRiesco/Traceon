@@ -76,6 +76,20 @@ cd backend
 
 No Windows, use `mvnw.cmd` (no PowerShell, `.\mvnw.cmd`). O Maven global (`mvn`) continua sendo uma alternativa. Os testes com PostgreSQL real exigem a configuração descrita na seção de persistência.
 
+## Executando o frontend
+
+O frontend usa React, TypeScript e Vite com Node.js 24. Em terminais separados, inicie o backend (porta 8080) e execute:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:5173` (no Codespaces, utilize a porta 5173 encaminhada como privada). O Vite encaminha `/api` para o backend local, sem exigir configuração permissiva de CORS. A tela inicial verifica `GET /api/health` e permite repetir a verificação. A análise de arquivos será implementada nas próximas etapas.
+
+Use `npm test` para os testes e `npm run build` para verificar TypeScript e gerar a distribuição. O workflow Frontend CI executa instalação reproduzível, testes e build quando arquivos do frontend são alterados. Para produção, sirva o frontend e encaminhe `/api` para a API na mesma origem; a configuração do proxy do Vite é destinada ao desenvolvimento.
+
 ## Fluxo de funcionamento
 
 1. O usuário envia um arquivo de log através da API.
