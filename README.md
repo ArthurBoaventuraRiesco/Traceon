@@ -63,6 +63,19 @@ traceon/
 └── pom.xml
 ```
 
+## Executando o backend
+
+Requisitos: JDK 21 ou superior compatível com o projeto. O Maven Wrapper fixa o Maven em 3.10.0 e verifica o checksum SHA-256 da distribuição. O primeiro uso pode baixar o Maven automaticamente.
+
+```bash
+cd backend
+./mvnw spring-boot:run
+# Em outro terminal, a partir de backend:
+./mvnw clean verify
+```
+
+No Windows, use `mvnw.cmd` (no PowerShell, `.\mvnw.cmd`). O Maven global (`mvn`) continua sendo uma alternativa. Os testes com PostgreSQL real exigem a configuração descrita na seção de persistência.
+
 ## Fluxo de funcionamento
 
 1. O usuário envia um arquivo de log através da API.
@@ -184,7 +197,7 @@ A documentação é gerada a partir dos controllers e DTOs. Para desabilitar a d
 
 [![Backend CI](https://github.com/ArthurBoaventuraRiesco/Traceon/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/ArthurBoaventuraRiesco/Traceon/actions/workflows/backend-ci.yml)
 
-O workflow **Backend CI** executa a compilação, testes e empacotamento Maven com Java 21 a cada push na branch main, pull request para main ou execução manual. Inclui um PostgreSQL 17 temporário, com dados e credenciais exclusivos de teste, para habilitar os testes de integração. A execução ocorre em um runner Linux do GitHub e pode ser consultada na aba Actions do repositório. Não realiza deploy.
+O workflow **Backend CI** executa a compilação, testes e empacotamento via Maven Wrapper com Java 21 a cada push na branch main, pull request para main ou execução manual. Inclui um PostgreSQL 17 temporário, com dados e credenciais exclusivos de teste, para habilitar os testes de integração. A execução ocorre em um runner Linux do GitHub e pode ser consultada na aba Actions do repositório. Não realiza deploy.
 
 ## Qualidade e testes
 

@@ -46,11 +46,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/.mvn/wrapper/maven-wrapper.properties
       - name: Build and test with Maven
         env:
           TRACEON_POSTGRES_IT: 'true'
           TRACEON_DB_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/traceon_test
           TRACEON_DB_USER: traceon
           TRACEON_DB_PASSWORD: traceon_ci_test_only
-        run: mvn --batch-mode --no-transfer-progress clean verify
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
