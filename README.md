@@ -146,6 +146,7 @@ O tratamento global de exceções usa `@RestControllerAdvice`. Os erros tratados
 | HTTP | Código | Causa |
 |---|---|---|
 | 400 | INVALID_FILE_TYPE | Extensão não suportada |
+| 400 | INVALID_LOG_CONTENT | Conteúdo com caracteres de controle ou linha acima do limite |
 | 400 | INVALID_ENCODING | Arquivo não está em UTF-8 |
 | 400 | MISSING_FILE | Arquivo obrigatório ausente |
 | 400 | INVALID_PARAMETER | Nível ou UUID inválido |
@@ -158,6 +159,14 @@ O tratamento global de exceções usa `@RestControllerAdvice`. Os erros tratados
 | 500 | INTERNAL_ERROR | Falha interna inesperada |
 
 As respostas de erro não expõem a mensagem da exceção interna, stack trace, conteúdo bruto do arquivo nem valores de parâmetros de consulta. O caminho da requisição é incluído sem os parâmetros de consulta. Falhas internas são registradas no servidor somente pelo tipo da exceção nesta etapa. Erros gerados antes de a requisição chegar ao Spring MVC (por exemplo, por um proxy externo) podem ter outro formato.
+
+## Segurança e limites do MVP
+
+- Arquivos .log e .txt UTF-8, até 1 MiB (1048576 bytes), com limite de 2 MiB para a requisição multipart. O serviço também limita a leitura a 1 MiB + 1 byte para detectar excesso sem ler fluxos ilimitados.
+- Apenas nomes de arquivo sem separadores de caminho ou caracteres de controle; o nome não é usado para gravar arquivos no servidor.
+- Rejeita caracteres de controle ISO, exceto tabulação e quebras de linha, e linhas com mais de 32768 unidades UTF-16. Logs com sequências de controle ANSI devem ser convertidos em texto simples antes do envio.
+- Respostas das rotas /api/** que chegam aos controllers incluem Cache-Control: no-store e X-Content-Type-Options: nosniff. O CSV já neutraliza prefixos comuns de fórmulas.
+- O MVP ainda não implementa autenticação, autorização, isolamento de usuários, rate limiting ou anonimização automática. Mantenha a API privada e use apenas dados sintéticos ou autorizados. Não publique uma instância contendo logs confidenciais.
 
 ## Documentação interativa (Swagger UI / OpenAPI)
 

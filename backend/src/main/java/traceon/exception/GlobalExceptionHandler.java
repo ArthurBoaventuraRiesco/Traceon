@@ -33,6 +33,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(HttpStatus.BAD_REQUEST, "INVALID_FILE_TYPE", "Expected a .log or .txt file.", request);
     }
 
+    @ExceptionHandler(InvalidLogContentException.class)
+    public ResponseEntity<ApiError> invalidContent(InvalidLogContentException exception, WebRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "INVALID_LOG_CONTENT",
+                "Expected plain UTF-8 text with lines up to 32768 characters.", request);
+    }
+
+    @ExceptionHandler(LogFileTooLargeException.class)
+    public ResponseEntity<ApiError> fileTooLarge(LogFileTooLargeException exception, WebRequest request) {
+        return respond(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE",
+                "Upload exceeds the allowed file size.", request);
+    }
+
     @ExceptionHandler(CharacterCodingException.class)
     public ResponseEntity<ApiError> invalidEncoding(CharacterCodingException exception, WebRequest request) {
         return respond(HttpStatus.BAD_REQUEST, "INVALID_ENCODING", "Expected a UTF-8 file.", request);
