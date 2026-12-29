@@ -4,10 +4,10 @@ import org.springframework.stereotype.Service;
 import traceon.model.AnalysisOperation;
 import traceon.model.LogAnalysisHistoryEntry;
 import traceon.model.LogStatistics;
+import traceon.repository.AnalysisHistoryRepository;
 
 import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,23 +15,23 @@ import java.util.UUID;
 @Service
 public class LogAnalysisHistoryService {
 
-    private static final int MAX_ENTRIES = 100;
-    private final Deque<LogAnalysisHistoryEntry> history = new ArrayDeque<>();
+    private final AnalysisHistoryRepository repository;
 
-    public synchronized LogAnalysisHistoryEntry record(AnalysisOperation operation, LogStatistics statistics) {
-        var entry = new LogAnalysisHistoryEntry(UUID.randomUUID(), Instant.now(), operation, statistics);
-        history.addFirst(entry);
-        if (history.size() > MAX_ENTRIES) {
-            history.removeLast();
-        }
-        return entry;
+    public LogAnalysisHistoryService(AnalysisHistoryRepository repository) {
+        this.repository = repository;
     }
 
-    public synchronized List<LogAnalysisHistoryEntry> findAll() {
-        return List.copyOf(history);
+    public LogAnalysisHistoryEntry record(AnalysisOperation operation, LogStatistics statistics) {
+        var entry = new LogAnalysisHistoryEntry(UUID.randomUUID(), Instant.now().truncatedTo(ChronoUnit.MICROS),
+                operation, statistics);
+        return repository.save(entry);
     }
 
-    public synchronized Optional<LogAnalysisHistoryEntry> findById(UUID id) {
-        return history.stream().filter(entry -> entry.id().equals(id)).findFirst();
+    public List<LogAnalysisHistoryEntry> findAll() {
+        return repository.findRecent();
+    }
+
+    public Optional<LogAnalysisHistoryEntry> findById(UUID id) {
+        return repository.findById(id);
     }
 }

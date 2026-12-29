@@ -3,6 +3,7 @@ package traceon.service;
 import org.junit.jupiter.api.Test;
 import traceon.model.AnalysisOperation;
 import traceon.model.LogStatistics;
+import traceon.repository.InMemoryAnalysisHistoryRepository;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LogAnalysisHistoryServiceTest {
 
     private static final LogStatistics STATISTICS = new LogStatistics(3, 1, 1, 1, 0, 33.33);
-    private final LogAnalysisHistoryService history = new LogAnalysisHistoryService();
+    private final LogAnalysisHistoryService history = new LogAnalysisHistoryService(new InMemoryAnalysisHistoryRepository());
 
     @Test
     void startsEmpty() {

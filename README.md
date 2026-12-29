@@ -112,7 +112,22 @@ Cada processamento bem-sucedido de um arquivo (registros, grupos de erros, estat
 - `GET /api/logs/history`: lista os registros do mais recente ao mais antigo.
 - `GET /api/logs/history/{id}`: consulta um registro pelo UUID; retorna HTTP 404 se não existir.
 
-O MVP armazena somente os 100 registros mais recentes em memória por instância da API. O histórico é perdido quando a aplicação reinicia. Não são armazenados nomes de arquivos, mensagens, conteúdo bruto ou termos de pesquisa. Trata-se de um histórico compartilhado, sem autenticação nesta etapa; utilize apenas dados sintéticos em ambiente de desenvolvimento.
+Por padrão, o modo em memória armazena os 100 registros mais recentes por instância e perde os dados ao reiniciar. Com o perfil `postgres`, o histórico persiste no banco; a listagem retorna os 100 registros mais recentes e consultas por UUID também encontram registros mais antigos. Não são armazenados nomes de arquivos, mensagens, conteúdo bruto ou termos de pesquisa. Trata-se de um histórico compartilhado, sem autenticação nesta etapa; utilize apenas dados sintéticos em ambiente de desenvolvimento.
+
+## Persistência com PostgreSQL
+
+A API continua funcionando sem banco no perfil padrão. Para ativar o armazenamento persistente, crie um banco PostgreSQL dedicado ao Traceon e configure as variáveis de ambiente, sem versionar credenciais:
+
+- `TRACEON_DB_URL`: URL JDBC (exemplo: `jdbc:postgresql://localhost:5432/traceon`).
+- `TRACEON_DB_USER`: usuário do banco.
+- `TRACEON_DB_PASSWORD`: senha do usuário.
+- `SPRING_PROFILES_ACTIVE=postgres`: ativa o perfil de persistência.
+
+No diretório `backend`, execute `mvn spring-boot:run`. Na inicialização, o script `db/schema-postgres.sql` cria a tabela e o índice caso não existam; o Hibernate valida o esquema, sem recriá-lo a cada execução. Para evoluir o esquema em produção, será necessário um mecanismo de migrações versionadas.
+
+O armazenamento é selecionado por perfil e isolado por uma interface de repositório. Nenhum conteúdo bruto dos logs é persistido.
+
+Os testes padrão (`mvn test`) não dependem de banco. Para executar também o teste real de persistência, configure as três variáveis de conexão para um **banco dedicado, vazio e descartável** e use `TRACEON_POSTGRES_IT=true mvn test`, sem ativar globalmente o perfil `postgres`. O teste insere dados sintéticos e verifica os registros após recriar o contexto da aplicação.
 
 ## Qualidade e testes
 
