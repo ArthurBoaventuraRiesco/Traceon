@@ -60,6 +60,39 @@ class LogAnalysisControllerTest {
     }
 
     @Test
+    void filtersByLevelAndPreservesOrder() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 ERROR Primeira falha
+                2026-12-01 08:01:00 INFO Aplicação iniciada
+                2026-12-01 08:02:00 ERROR Segunda falha
+                """.getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE).file(file).queryParam("level", "ERROR"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].message").value("Primeira falha"))
+                .andExpect(jsonPath("$[1].message").value("Segunda falha"));
+    }
+
+    @Test
+    void returnsAnEmptyListWhenNoEntryMatchesTheLevel() throws Exception {
+        var file = new MockMultipartFile("file", "application.txt", "text/plain",
+                "2026-12-01 08:00:00 INFO Aplicação iniciada".getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart(ROUTE).file(file).queryParam("level", "WARN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void rejectsAnUnknownLevel() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", new byte[0]);
+
+        mockMvc.perform(multipart(ROUTE).file(file).queryParam("level", "FATAL"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void returnsAnEmptyListForAnEmptyFile() throws Exception {
         var file = new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]);
 

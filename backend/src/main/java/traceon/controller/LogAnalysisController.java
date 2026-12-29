@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import traceon.model.LogEntry;
+import traceon.model.LogLevel;
 import traceon.service.LogFileService;
 
 import java.io.IOException;
@@ -26,9 +27,18 @@ public class LogAnalysisController {
     }
 
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public List<LogEntry> analyze(@RequestParam("file") MultipartFile file) throws IOException {
+    public List<LogEntry> analyze(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(name = "level", required = false) LogLevel level) throws IOException {
         try {
-            return logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
+            var entries = logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
+            if (level == null) {
+                return entries;
+            }
+
+            return entries.stream()
+                    .filter(entry -> entry.level() == level)
+                    .toList();
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
         } catch (CharacterCodingException exception) {
