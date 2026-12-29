@@ -2,6 +2,7 @@ package traceon.service;
 
 import org.springframework.stereotype.Service;
 import traceon.analyzer.LogAnalyzer;
+import traceon.exception.InvalidLogFileException;
 import traceon.model.LogEntry;
 
 import java.io.BufferedReader;
@@ -53,7 +54,7 @@ public class LogFileService {
     private void validateFileName(String fileName) {
         var name = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         if (!name.endsWith(".log") && !name.endsWith(".txt")) {
-            throw new IllegalArgumentException("Expected a .log or .txt file");
+            throw new InvalidLogFileException();
         }
     }
 }

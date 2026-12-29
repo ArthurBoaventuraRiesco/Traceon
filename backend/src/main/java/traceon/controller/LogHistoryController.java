@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import traceon.exception.AnalysisNotFoundException;
 import traceon.model.LogAnalysisHistoryEntry;
 import traceon.service.LogAnalysisHistoryService;
 
@@ -31,6 +32,6 @@ public class LogHistoryController {
     public ResponseEntity<LogAnalysisHistoryEntry> findById(@PathVariable("id") UUID id) {
         return history.findById(id)
                 .map(entry -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(entry))
-                .orElseGet(() -> ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build());
+                .orElseThrow(AnalysisNotFoundException::new);
     }
 }

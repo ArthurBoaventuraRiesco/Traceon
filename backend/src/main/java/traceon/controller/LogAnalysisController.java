@@ -1,7 +1,6 @@
 package traceon.controller;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import traceon.analyzer.LogAnalyzer;
 import traceon.model.AnalysisOperation;
 import traceon.model.LogEntry;
@@ -21,7 +19,6 @@ import traceon.service.LogAnalysisHistoryService;
 import traceon.service.LogFileService;
 
 import java.io.IOException;
-import java.nio.charset.CharacterCodingException;
 import java.util.List;
 import java.util.Locale;
 
@@ -101,12 +98,6 @@ public class LogAnalysisController {
     }
 
     private List<LogEntry> readEntries(MultipartFile file) throws IOException {
-        try {
-            return logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
-        } catch (IllegalArgumentException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
-        } catch (CharacterCodingException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Expected a UTF-8 file", exception);
-        }
+        return logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
     }
 }

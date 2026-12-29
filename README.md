@@ -129,6 +129,36 @@ O armazenamento é selecionado por perfil e isolado por uma interface de reposit
 
 Os testes padrão (`mvn test`) não dependem de banco. Para executar também o teste real de persistência, configure as três variáveis de conexão para um **banco dedicado, vazio e descartável** e use `TRACEON_POSTGRES_IT=true mvn test`, sem ativar globalmente o perfil `postgres`. O teste insere dados sintéticos e verifica os registros após recriar o contexto da aplicação.
 
+## Respostas de erro da API
+
+O tratamento global de exceções usa `@RestControllerAdvice`. Os erros tratados pela aplicação retornam JSON com o código HTTP apropriado, mesmo nos endpoints de exportação CSV. Exemplo:
+
+```json
+{
+  "timestamp": "2026-12-29T15:00:00Z",
+  "status": 400,
+  "code": "INVALID_FILE_TYPE",
+  "message": "Expected a .log or .txt file.",
+  "path": "/api/logs/analyze"
+}
+```
+
+| HTTP | Código | Causa |
+|---|---|---|
+| 400 | INVALID_FILE_TYPE | Extensão não suportada |
+| 400 | INVALID_ENCODING | Arquivo não está em UTF-8 |
+| 400 | MISSING_FILE | Arquivo obrigatório ausente |
+| 400 | INVALID_PARAMETER | Nível ou UUID inválido |
+| 400 | INVALID_MULTIPART | Requisição multipart inválida |
+| 404 | ANALYSIS_NOT_FOUND | Análise inexistente |
+| 404 | NOT_FOUND | Rota inexistente |
+| 405 | METHOD_NOT_ALLOWED | Método HTTP incompatível |
+| 413 | FILE_TOO_LARGE | Limite de upload ou requisição excedido |
+| 415 | UNSUPPORTED_MEDIA_TYPE | Tipo de conteúdo incompatível |
+| 500 | INTERNAL_ERROR | Falha interna inesperada |
+
+As respostas de erro não expõem a mensagem da exceção interna, stack trace, conteúdo bruto do arquivo nem valores de parâmetros de consulta. O caminho da requisição é incluído sem os parâmetros de consulta. Falhas internas são registradas no servidor somente pelo tipo da exceção nesta etapa. Erros gerados antes de a requisição chegar ao Spring MVC (por exemplo, por um proxy externo) podem ter outro formato.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.
