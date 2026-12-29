@@ -20,6 +20,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +41,78 @@ class LogAnalysisControllerTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext).build();
+    }
+
+    @Test
+    void downloadsFilteredCsvWithUtf8AndAttachmentHeaders() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 INFO Connection started
+                2026-12-01 08:01:00 ERROR Falha de conexão, "timeout"
+                invalid line
+                2026-12-01 08:02:00 ERROR Other failure
+                """.getBytes(StandardCharsets.UTF_8));
+        var expected = "timestamp,level,message\r\n"
+                + "2026-12-01T08:01:00,ERROR,\"Falha de conexão, \"\"timeout\"\"\"\r\n";
+
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file)
+                        .queryParam("level", "ERROR").queryParam("keyword", "CONEXÃO"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("text/csv;charset=UTF-8"))
+                .andExpect(header().string("Content-Disposition", "attachment; filename=traceon-report.csv"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().bytes(expected.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void exportsAllValidRecordsWithoutFilters() throws Exception {
+        var file = new MockMultipartFile("file", "application.txt", "text/plain", """
+                2026-12-01 08:00:00 INFO Started
+                invalid line
+                2026-12-01 08:01:00 ERROR =1+1
+                """.getBytes(StandardCharsets.UTF_8));
+        var expected = "timestamp,level,message\r\n"
+                + "2026-12-01T08:00:00,INFO,\"Started\"\r\n"
+                + "2026-12-01T08:01:00,ERROR,\"'=1+1\"\r\n";
+
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(expected.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void returnsHeaderOnlyWhenNoRecordsMatch() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain",
+                "2026-12-01 08:00:00 INFO Started".getBytes(StandardCharsets.UTF_8));
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file).queryParam("level", "ERROR"))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes("timestamp,level,message\r\n".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void rejectsInvalidExtensionForCsvExport() throws Exception {
+        var file = new MockMultipartFile("file", "application.csv", "text/plain", new byte[0]);
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsInvalidUtf8ForCsvExport() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", new byte[]{(byte) 0xFF});
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void requiresFileForCsvExport() throws Exception {
+        mockMvc.perform(multipart(ROUTE + "/export/csv"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsInvalidLevelForCsvExport() throws Exception {
+        var file = new MockMultipartFile("file", "application.log", "text/plain", new byte[0]);
+        mockMvc.perform(multipart(ROUTE + "/export/csv").file(file).queryParam("level", "INVALID"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

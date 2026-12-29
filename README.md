@@ -91,6 +91,20 @@ Exemplo de resposta:
 
 A contagem considera apenas registros interpretados pelo analisador. O percentual de erros é arredondado para duas casas decimais e vale zero quando não há registros válidos.
 
+## Exportação de registros em CSV
+
+O endpoint `POST /api/logs/analyze/export/csv` recebe o arquivo `.log` ou `.txt` UTF-8 no campo multipart `file` e aceita os filtros opcionais `level` e `keyword`, com a mesma semântica da análise de registros.
+
+A resposta é um download `traceon-report.csv` (UTF-8, separador vírgula, linhas CRLF), com as colunas `timestamp`, `level` e `message`. Sem correspondências, o CSV contém apenas o cabeçalho.
+
+Exemplo de requisição:
+
+```bash
+curl -X POST -F 'file=@application.log' 'http://localhost:8080/api/logs/analyze/export/csv?level=ERROR&keyword=timeout' -o traceon-report.csv
+```
+
+As mensagens são delimitadas por aspas e as aspas internas são duplicadas. Prefixos potencialmente interpretados como fórmulas de planilha recebem um apóstrofo como medida preventiva; isso pode alterar a representação da mensagem exportada. O CSV não inclui estatísticas agregadas nem grupos de erros nesta etapa.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.

@@ -1,7 +1,9 @@
 package traceon.controller;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,6 +15,7 @@ import traceon.model.LogEntry;
 import traceon.model.LogErrorGroup;
 import traceon.model.LogLevel;
 import traceon.model.LogStatistics;
+import traceon.service.CsvReportService;
 import traceon.service.LogFileService;
 
 import java.io.IOException;
@@ -28,9 +31,12 @@ public class LogAnalysisController {
 
     private final LogAnalyzer analyzer;
 
-    public LogAnalysisController(LogFileService logFiles, LogAnalyzer analyzer) {
+    private final CsvReportService csvReports;
+
+    public LogAnalysisController(LogFileService logFiles, LogAnalyzer analyzer, CsvReportService csvReports) {
         this.logFiles = logFiles;
         this.analyzer = analyzer;
+        this.csvReports = csvReports;
     }
 
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -38,7 +44,24 @@ public class LogAnalysisController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "level", required = false) LogLevel level,
             @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
-        var entries = readEntries(file);
+        return filterEntries(readEntries(file), level, keyword);
+    }
+
+    @PostMapping(path = "/analyze/export/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = "text/csv")
+    public ResponseEntity<byte[]> exportCsv(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(name = "level", required = false) LogLevel level,
+            @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
+        var entries = filterEntries(readEntries(file), level, keyword);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=traceon-report.csv")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(csvReports.export(entries));
+    }
+
+    private List<LogEntry> filterEntries(List<LogEntry> entries, LogLevel level, String keyword) {
         var searchTerm = keyword.strip().toLowerCase(Locale.ROOT);
         if (level == null && searchTerm.isEmpty()) {
             return entries;
