@@ -180,6 +180,12 @@ No Codespaces, abra a porta 8080 pela aba **Ports** e acrescente o caminho ao en
 
 A documentação é gerada a partir dos controllers e DTOs. Para desabilitar a documentação e a interface, defina TRACEON_SWAGGER_ENABLED=false. Isso não substitui autenticação ou controle de acesso à API.
 
+## Integração contínua (CI)
+
+[![Backend CI](https://github.com/ArthurBoaventuraRiesco/Traceon/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/ArthurBoaventuraRiesco/Traceon/actions/workflows/backend-ci.yml)
+
+O workflow **Backend CI** executa a compilação, testes e empacotamento Maven com Java 21 a cada push na branch main, pull request para main ou execução manual. Inclui um PostgreSQL 17 temporário, com dados e credenciais exclusivos de teste, para habilitar os testes de integração. A execução ocorre em um runner Linux do GitHub e pode ser consultada na aba Actions do repositório. Não realiza deploy.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.
