@@ -15,6 +15,7 @@ import traceon.service.LogFileService;
 import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
 import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/logs")
@@ -29,15 +30,19 @@ public class LogAnalysisController {
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<LogEntry> analyze(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(name = "level", required = false) LogLevel level) throws IOException {
+            @RequestParam(name = "level", required = false) LogLevel level,
+            @RequestParam(name = "keyword", defaultValue = "") String keyword) throws IOException {
         try {
             var entries = logFiles.analyze(file.getOriginalFilename(), file.getInputStream());
-            if (level == null) {
+            var searchTerm = keyword.strip().toLowerCase(Locale.ROOT);
+            if (level == null && searchTerm.isEmpty()) {
                 return entries;
             }
 
             return entries.stream()
-                    .filter(entry -> entry.level() == level)
+                    .filter(entry -> level == null || entry.level() == level)
+                    .filter(entry -> searchTerm.isEmpty()
+                            || entry.message().toLowerCase(Locale.ROOT).contains(searchTerm))
                     .toList();
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);

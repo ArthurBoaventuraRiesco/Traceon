@@ -93,6 +93,47 @@ class LogAnalysisControllerTest {
     }
 
     @Test
+    void searchesMessageFragmentsIgnoringCaseAndOuterSpaces() throws Exception {
+        mockMvc.perform(multipart(ROUTE).file(searchableLog()).queryParam("keyword", "  CATÁLOGO  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].level").value("INFO"))
+                .andExpect(jsonPath("$[1].level").value("ERROR"));
+    }
+
+    @Test
+    void requiresBothFiltersToMatch() throws Exception {
+        mockMvc.perform(multipart(ROUTE).file(searchableLog())
+                        .queryParam("keyword", "catálogo").queryParam("level", "ERROR"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].message").value("Falha ao carregar o catálogo"));
+    }
+
+    @Test
+    void treatsBlankKeywordsAsAbsent() throws Exception {
+        mockMvc.perform(multipart(ROUTE).file(searchableLog())
+                        .queryParam("keyword", "  ").queryParam("level", "ERROR"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void searchesOnlyTheMessageAndReturnsAnEmptyListWithoutMatches() throws Exception {
+        mockMvc.perform(multipart(ROUTE).file(searchableLog()).queryParam("keyword", "ERROR"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private MockMultipartFile searchableLog() {
+        return new MockMultipartFile("file", "application.log", "text/plain", """
+                2026-12-01 08:00:00 INFO Catálogo inicializado
+                2026-12-01 08:01:00 ERROR Falha ao carregar o catálogo
+                2026-12-01 08:02:00 ERROR Falha de conexão
+                """.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
     void returnsAnEmptyListForAnEmptyFile() throws Exception {
         var file = new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]);
 
