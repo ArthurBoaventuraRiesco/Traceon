@@ -8,6 +8,7 @@ import traceon.model.LogEntry;
 import traceon.model.LogLevel;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,5 +41,22 @@ class LogAnalyzerTest {
     })
     void rejectsInvalidLines(String line) {
         assertTrue(analyzer.parseLine(line).isEmpty());
+    }
+
+    @Test
+    void parsesValidLinesInOrderDespiteAnInvalidLine() {
+        var lines = List.of(
+                "2026-12-01 08:00:00 INFO Aplicação iniciada",
+                "registro fora do formato",
+                "2026-12-01 08:01:00 ERROR Falha ao carregar o catálogo"
+        );
+        var expected = List.of(
+                new LogEntry(LocalDateTime.of(2026, 12, 1, 8, 0),
+                        LogLevel.INFO, "Aplicação iniciada"),
+                new LogEntry(LocalDateTime.of(2026, 12, 1, 8, 1),
+                        LogLevel.ERROR, "Falha ao carregar o catálogo")
+        );
+
+        assertEquals(expected, analyzer.parseLines(lines));
     }
 }

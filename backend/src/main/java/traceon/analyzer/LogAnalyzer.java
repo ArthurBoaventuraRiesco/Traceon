@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -39,5 +40,12 @@ public class LogAnalyzer {
         } catch (DateTimeParseException | IllegalArgumentException exception) {
             return Optional.empty();
         }
+    }
+
+    public List<LogEntry> parseLines(List<String> lines) {
+        return lines.stream()
+                .map(this::parseLine)
+                .flatMap(Optional::stream)
+                .toList();
     }
 }
