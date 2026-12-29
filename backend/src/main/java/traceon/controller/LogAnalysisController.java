@@ -1,5 +1,12 @@
 package traceon.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import traceon.dto.ApiError;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +29,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
+@Tag(name = "Log analysis")
 @RestController
 @RequestMapping("/api/logs")
 public class LogAnalysisController {
@@ -42,6 +50,16 @@ public class LogAnalysisController {
         this.history = history;
     }
 
+    @Operation(summary = "Analyze log entries", description = "Upload a UTF-8 .log or .txt file (up to 1 MB) and optionally filter by level and keyword.")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    @ApiResponse(responseCode = "400", description = "Invalid file or filter",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "413", description = "File or request too large",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Unsupported media type",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "500", description = "Internal server error",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping(path = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<LogEntry> analyze(
             @RequestParam("file") MultipartFile file,
@@ -53,6 +71,17 @@ public class LogAnalysisController {
         return filtered;
     }
 
+    @Operation(summary = "Export CSV report", description = "Export matching log entries as UTF-8 CSV. File limit: 1 MB.")
+    @ApiResponse(responseCode = "200", description = "CSV report",
+            content = @Content(mediaType = "text/csv", schema = @Schema(type = "string", format = "binary")))
+    @ApiResponse(responseCode = "400", description = "Invalid file or filter",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "413", description = "File or request too large",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Unsupported media type",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "500", description = "Internal server error",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping(path = "/analyze/export/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
             produces = "text/csv")
     public ResponseEntity<byte[]> exportCsv(
@@ -82,6 +111,16 @@ public class LogAnalysisController {
                 .toList();
     }
 
+    @Operation(summary = "Group errors", description = "Group similar errors from a UTF-8 .log or .txt file (up to 1 MB).")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    @ApiResponse(responseCode = "400", description = "Invalid file or filter",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "413", description = "File or request too large",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Unsupported media type",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "500", description = "Internal server error",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping(path = "/analyze/error-groups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<LogErrorGroup> groupErrors(@RequestParam("file") MultipartFile file) throws IOException {
         var entries = readEntries(file);
@@ -90,6 +129,16 @@ public class LogAnalysisController {
         return groups;
     }
 
+    @Operation(summary = "Calculate statistics", description = "Count log occurrences by level from a UTF-8 .log or .txt file (up to 1 MB).")
+    @ApiResponse(responseCode = "200", description = "Successful response")
+    @ApiResponse(responseCode = "400", description = "Invalid file or filter",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "413", description = "File or request too large",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Unsupported media type",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "500", description = "Internal server error",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping(path = "/analyze/statistics", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public LogStatistics statistics(@RequestParam("file") MultipartFile file) throws IOException {
         var statistics = analyzer.calculateStatistics(readEntries(file));

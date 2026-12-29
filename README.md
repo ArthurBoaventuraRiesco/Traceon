@@ -159,6 +159,18 @@ O tratamento global de exceções usa `@RestControllerAdvice`. Os erros tratados
 
 As respostas de erro não expõem a mensagem da exceção interna, stack trace, conteúdo bruto do arquivo nem valores de parâmetros de consulta. O caminho da requisição é incluído sem os parâmetros de consulta. Falhas internas são registradas no servidor somente pelo tipo da exceção nesta etapa. Erros gerados antes de a requisição chegar ao Spring MVC (por exemplo, por um proxy externo) podem ter outro formato.
 
+## Documentação interativa (Swagger UI / OpenAPI)
+
+Com o backend em execução, acesse:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- Contrato OpenAPI (JSON): http://localhost:8080/v3/api-docs
+- Contrato OpenAPI (YAML): http://localhost:8080/v3/api-docs.yaml
+
+No Codespaces, abra a porta 8080 pela aba **Ports** e acrescente o caminho ao endereço encaminhado. Mantenha a porta privada. Na interface Swagger, selecione uma operação, clique em **Try it out**, informe os parâmetros ou envie um arquivo sintético UTF-8 e clique em **Execute**.
+
+A documentação é gerada a partir dos controllers e DTOs. Para desabilitar a documentação e a interface, defina TRACEON_SWAGGER_ENABLED=false. Isso não substitui autenticação ou controle de acesso à API.
+
 ## Qualidade e testes
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.
