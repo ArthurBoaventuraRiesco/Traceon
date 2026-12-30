@@ -4,7 +4,7 @@ import type { LogEntry } from '../api/logs'
 import { filterRecords, formatTimestamp, LOG_LEVELS, pageRecords } from '../domain/logRecords'
 import type { LevelFilter } from '../domain/logRecords'
 
-export function LogRecords({ entries, file }: { entries: readonly LogEntry[]; file: File }) {
+export function LogRecords({ entries, file, onRecorded }: { entries: readonly LogEntry[]; file: File; onRecorded: () => void }) {
   const [level, setLevel] = useState<LevelFilter>('ALL')
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
@@ -14,7 +14,7 @@ export function LogRecords({ entries, file }: { entries: readonly LogEntry[]; fi
   async function exportCsv() {
     if (exporting) return
     setExporting(true); setExportError(null); setExported(false)
-    try { downloadReport(await exportReport(file, level, keyword)); setExported(true) }
+    try { downloadReport(await exportReport(file, level, keyword)); setExported(true); onRecorded() }
     catch (cause) { setExportError(cause instanceof Error ? cause.message : 'Falha ao exportar CSV.') }
     finally { setExporting(false) }
   }

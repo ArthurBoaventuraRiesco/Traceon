@@ -5,7 +5,7 @@ import type { ErrorGroup } from '../api/diagnostics'
 import { summarizeLogs } from '../domain/logStatistics'
 import { LOG_LEVELS, PAGE_SIZE } from '../domain/logRecords'
 
-export function LogDiagnostics({ entries, file }: { entries: readonly LogEntry[]; file: File }) {
+export function LogDiagnostics({ entries, file, onRecorded }: { entries: readonly LogEntry[]; file: File; onRecorded: () => void }) {
   const { counts, total, errorPercentage } = useMemo(() => summarizeLogs(entries), [entries])
   const [groups, setGroups] = useState<ErrorGroup[] | null>(null)
   const [visible, setVisible] = useState(PAGE_SIZE)
@@ -14,7 +14,7 @@ export function LogDiagnostics({ entries, file }: { entries: readonly LogEntry[]
   async function loadGroups() {
     if (loading) return
     setLoading(true); setError(null)
-    try { setGroups(await fetchErrorGroups(file)); setVisible(PAGE_SIZE) }
+    try { setGroups(await fetchErrorGroups(file)); setVisible(PAGE_SIZE); onRecorded() }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Falha ao agrupar erros.') }
     finally { setLoading(false) }
   }

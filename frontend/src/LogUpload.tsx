@@ -5,7 +5,7 @@ import type { FormEvent } from 'react'
 import { analyzeLog, validateLogFile } from './api/logs'
 import type { LogEntry } from './api/logs'
 
-export function LogUpload() {
+export function LogUpload({ onRecorded }: { onRecorded: () => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [entries, setEntries] = useState<LogEntry[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -25,6 +25,7 @@ export function LogUpload() {
     setEntries(null)
     try {
       setEntries(await analyzeLog(file))
+      onRecorded()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Falha na análise do arquivo.')
     } finally {
@@ -52,8 +53,8 @@ export function LogUpload() {
       </form>
     </section>
     {entries !== null && file && <>
-      <LogDiagnostics entries={entries} file={file} />
-      <LogRecords entries={entries} file={file} />
+      <LogDiagnostics entries={entries} file={file} onRecorded={onRecorded} />
+      <LogRecords entries={entries} file={file} onRecorded={onRecorded} />
     </>}
     </>
   )

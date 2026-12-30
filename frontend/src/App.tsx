@@ -1,3 +1,4 @@
+import { AnalysisHistory } from './components/AnalysisHistory'
 import { LogUpload } from './LogUpload'
 import { useEffect, useState } from 'react'
 import { checkHealth } from './api/health'
@@ -15,6 +16,8 @@ const descriptions: Record<Status, string> = {
 }
 
 export default function App() {
+  const [historyRevision, setHistoryRevision] = useState(0)
+  function onRecorded() { setHistoryRevision(value => value + 1) }
   const [status, setStatus] = useState<Status>('checking')
   const [attempt, setAttempt] = useState(0)
   const [checkedAt, setCheckedAt] = useState<Date | null>(null)
@@ -57,7 +60,8 @@ export default function App() {
           <div className="panel-footer"><button type="button" onClick={refresh} disabled={status === 'checking'}>{status === 'checking' ? 'Verificando…' : 'Verificar novamente'}</button></div>
         </section>
         {status === 'offline' && <aside className="help"><h2>Como iniciar o backend</h2><pre><code>cd backend{'\n'}./mvnw spring-boot:run</code></pre></aside>}
-        <LogUpload />
+        <LogUpload onRecorded={onRecorded} />
+        <AnalysisHistory revision={historyRevision} />
       </main>
     </div>
   )
