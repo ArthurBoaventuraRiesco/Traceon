@@ -61,3 +61,26 @@ pre { margin-bottom: 0; font-size: 13px; color: var(--accent); line-height: 1.7;
 .upload-error { background: #3d2430; color: #ffc3c3; }
 .upload-success { background: #173a35; color: #a0f5dc; }
 @media (max-width: 600px) { .upload-body { padding: 20px; } }
+
+.records-panel { margin-top: 24px; max-width: 100%; }
+.record-filters { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(180px, 2fr) auto; gap: 14px; padding: 20px 28px; align-items: end; }
+.record-filters label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+.record-filters input, .record-filters select { min-width: 0; width: 100%; border: 1px solid var(--line); background: #15212e; color: inherit; border-radius: 8px; padding: 11px; font: inherit; }
+.secondary-button { background: #243548; color: #e8eef5; border: 1px solid var(--line); }
+.secondary-button:hover:not(:disabled) { background: #364c62; }
+.secondary-button:disabled { cursor: default; }
+.table-scroll { overflow-x: auto; }
+.records-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.records-table th { background: #15212e; color: var(--muted); font-size: 12px; font-weight: 600; }
+.records-table td, .records-table th { border-top: 1px solid var(--line); padding: 13px 16px; vertical-align: top; }
+.record-time { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.record-message { overflow-wrap: anywhere; white-space: pre-wrap; min-width: 180px; }
+.level-badge { display: inline-block; border-radius: 5px; padding: 4px 8px; font-weight: 700; font-size: 11px; }
+.level-debug { background: #303b4c; color: #b1c2d8; }
+.level-info { background: #173b47; color: #92e4f6; }
+.level-warn { background: #473820; color: #ffd891; }
+.level-error { background: #4a2934; color: #ffc3c3; }
+.records-empty { padding: 20px 28px; color: var(--muted); }
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.pagination > div { display: flex; gap: 8px; }
+@media (max-width: 600px) { .record-filters { grid-template-columns: 1fr; padding: 20px; } }

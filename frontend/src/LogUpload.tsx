@@ -1,3 +1,4 @@
+import { LogRecords } from './components/LogRecords'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { analyzeLog, validateLogFile } from './api/logs'
@@ -31,6 +32,7 @@ export function LogUpload() {
   }
 
   return (
+    <>
     <section className="panel upload-panel" aria-labelledby="upload-title">
       <div className="panel-header"><div><h2 id="upload-title">Nova análise</h2><p>Importe um arquivo de log para iniciar o diagnóstico.</p></div></div>
       <form onSubmit={submit}>
@@ -48,5 +50,7 @@ export function LogUpload() {
         <div className="panel-footer"><button type="submit" disabled={!file || loading || !!validateLogFile(file)}>{loading ? 'Analisando...' : 'Analisar arquivo'}</button></div>
       </form>
     </section>
+    {entries !== null && <LogRecords entries={entries} />}
+    </>
   )
 }
