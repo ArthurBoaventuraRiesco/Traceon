@@ -16,15 +16,15 @@ O Traceon também tem como objetivo aplicar boas práticas de desenvolvimento ba
 
 ### MVP — Primeira versão
 
-- [ ] Importação de arquivos `.log` e `.txt`.
-- [ ] Leitura e processamento de registros.
-- [ ] Identificação de níveis de log (INFO, WARN, ERROR e DEBUG).
-- [ ] Filtragem de registros por nível de severidade.
-- [ ] Pesquisa por palavras-chave.
-- [ ] Identificação e agrupamento de erros semelhantes.
-- [ ] Estatísticas de ocorrências.
-- [ ] Exportação de relatórios de análise.
-- [ ] Histórico de análises realizadas.
+- [x] Importação de arquivos `.log` e `.txt`.
+- [x] Leitura e processamento de registros.
+- [x] Identificação de níveis de log (INFO, WARN, ERROR e DEBUG).
+- [x] Filtragem de registros por nível de severidade.
+- [x] Pesquisa por palavras-chave.
+- [x] Identificação e agrupamento de erros semelhantes.
+- [x] Estatísticas de ocorrências.
+- [x] Exportação de relatórios de análise.
+- [x] Histórico de análises realizadas.
 
 ## Tecnologias
 
@@ -43,11 +43,11 @@ O Traceon também tem como objetivo aplicar boas práticas de desenvolvimento ba
 O Traceon será desenvolvido inicialmente como uma aplicação backend utilizando arquitetura em camadas, buscando manter responsabilidades bem definidas e facilitar a manutenção e evolução do sistema.
 
 ```text
-traceon/
+backend/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/traceon/
+│   │   │   └── traceon/
 │   │   │       ├── controller/
 │   │   │       ├── service/
 │   │   │       ├── repository/
@@ -59,7 +59,7 @@ traceon/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/traceon/
+│           └── traceon/
 └── pom.xml
 ```
 
@@ -86,11 +86,35 @@ npm ci
 npm run dev
 ```
 
-Abra `http://localhost:5173` (no Codespaces, utilize a porta 5173 encaminhada como privada). O Vite encaminha `/api` para o backend local, sem exigir configuração permissiva de CORS. A tela inicial verifica `GET /api/health` e permite repetir a verificação. A análise de arquivos será implementada nas próximas etapas.
+Abra `http://localhost:5173` (no Codespaces, utilize a porta 5173 encaminhada como privada). O Vite encaminha `/api` para o backend local, sem exigir configuração permissiva de CORS. A tela inicial verifica `GET /api/health` e permite repetir a verificação. A interface permite analisar arquivos e investigar registros.
 
 Use `npm test` para os testes e `npm run build` para verificar TypeScript e gerar a distribuição. O workflow Frontend CI executa instalação reproduzível, testes e build quando arquivos do frontend são alterados. Para produção, sirva o frontend e encaminhe `/api` para a API na mesma origem; a configuração do proxy do Vite é destinada ao desenvolvimento.
 
-Na tela inicial, selecione um arquivo UTF-8 `.log` ou `.txt` de até 1 MB e clique em **Analisar arquivo**. O frontend envia o arquivo como multipart para `POST /api/logs/analyze` e exibe a quantidade de registros identificados. O backend continua responsável pela validação do conteúdo. Use somente logs sintéticos ou autorizados.
+Na tela inicial, selecione um arquivo UTF-8 .log ou .txt de até 1 MB e clique em **Analisar arquivo**. A API valida e interpreta o conteúdo. A interface oferece:
+
+- Registros paginados, filtro por severidade e busca por mensagem, combináveis.
+- Estatísticas do arquivo completo e agrupamento de erros semelhantes sob demanda.
+- Download do CSV respeitando os filtros ativos.
+- Histórico sincronizado das operações; os metadados ficam em memória por padrão e o PostgreSQL é opcional.
+
+Use somente logs sintéticos ou autorizados.
+
+### Testes do frontend e integração
+
+No diretório frontend:
+
+~~~bash
+npm ci
+npm test
+npm run build
+# Com backend e Vite já em execução, inclui o teste real da API:
+TRACEON_INTEGRATION_URL=http://127.0.0.1:5173 npm test
+# E2E com Chromium (o Playwright inicia os serviços se necessário):
+npx playwright install chromium
+npm run test:e2e
+~~~
+
+Os testes E2E usam arquivos sintéticos e cobrem upload, validação, filtros, paginação, agrupamento, exportação e histórico. O workflow E2E CI executa os cenários no GitHub Actions.
 
 ## Fluxo de funcionamento
 
@@ -219,7 +243,7 @@ O workflow **Backend CI** executa a compilação, testes e empacotamento via Mav
 
 A qualidade será considerada parte fundamental do desenvolvimento do Traceon.
 
-Serão implementados testes para validar:
+A suíte de testes cobre, entre outros cenários:
 
 - Importação de arquivos válidos e inválidos.
 - Processamento de diferentes formatos de log.
@@ -232,7 +256,7 @@ Serão implementados testes para validar:
 
 ## Roadmap
 
-### Versão 1.0 — MVP
+### MVP – preparação para a versão 1.0
 
 - Estrutura inicial da aplicação Spring Boot.
 - API para importação de arquivos.
@@ -243,8 +267,8 @@ Serão implementados testes para validar:
 
 ### Evoluções futuras
 
-- Dashboard para visualização de estatísticas.
-- Persistência de histórico em banco de dados.
+- Autenticação e segregação de histórico por usuário antes de implantação pública.
+
 - Detecção de padrões recorrentes.
 - Identificação de possíveis causas de falhas.
 - Monitoramento e análise em tempo real.
