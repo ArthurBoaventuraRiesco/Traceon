@@ -50,3 +50,14 @@ button:disabled { opacity: .55; cursor: wait; }
 .help h2 { font-size: 15px; }
 pre { margin-bottom: 0; font-size: 13px; color: var(--accent); line-height: 1.7; overflow-x: auto; }
 @media (max-width: 520px) { .topbar { min-height: 64px; } .brand { font-size: 23px; } .topbar-label { font-size: 12px; } .desktop-break { display: none; } .panel-header, .status-area, .panel-footer { padding-left: 20px; padding-right: 20px; } .details { margin: 0 20px; grid-template-columns: 1fr; } .protocol { display: none; } .panel-footer button { width: 100%; } }
+
+.upload-panel { margin-top: 24px; }
+.upload-body { padding: 24px 28px; }
+.file-label { display: block; font-weight: 600; margin-bottom: 12px; }
+.upload-body input[type="file"] { display: block; width: 100%; max-width: 100%; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; font: inherit; background: #15212e; color: inherit; }
+.upload-body input::file-selector-button { border: 1px solid var(--line); background: #243548; color: #e8eef5; border-radius: 6px; padding: 8px 12px; margin-right: 12px; cursor: pointer; font: inherit; }
+.file-hint { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.upload-error, .upload-success { padding: 12px; border-radius: 8px; margin: 16px 0 0; overflow-wrap: anywhere; }
+.upload-error { background: #3d2430; color: #ffc3c3; }
+.upload-success { background: #173a35; color: #a0f5dc; }
+@media (max-width: 600px) { .upload-body { padding: 20px; } }

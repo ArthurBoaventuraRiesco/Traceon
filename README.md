@@ -90,6 +90,8 @@ Abra `http://localhost:5173` (no Codespaces, utilize a porta 5173 encaminhada co
 
 Use `npm test` para os testes e `npm run build` para verificar TypeScript e gerar a distribuição. O workflow Frontend CI executa instalação reproduzível, testes e build quando arquivos do frontend são alterados. Para produção, sirva o frontend e encaminhe `/api` para a API na mesma origem; a configuração do proxy do Vite é destinada ao desenvolvimento.
 
+Na tela inicial, selecione um arquivo UTF-8 `.log` ou `.txt` de até 1 MB e clique em **Analisar arquivo**. O frontend envia o arquivo como multipart para `POST /api/logs/analyze` e exibe a quantidade de registros identificados. O backend continua responsável pela validação do conteúdo. Use somente logs sintéticos ou autorizados.
+
 ## Fluxo de funcionamento
 
 1. O usuário envia um arquivo de log através da API.
