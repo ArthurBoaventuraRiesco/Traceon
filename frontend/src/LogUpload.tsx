@@ -1,3 +1,4 @@
+import { LogDiagnostics } from './components/LogDiagnostics'
 import { LogRecords } from './components/LogRecords'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -50,7 +51,10 @@ export function LogUpload() {
         <div className="panel-footer"><button type="submit" disabled={!file || loading || !!validateLogFile(file)}>{loading ? 'Analisando...' : 'Analisar arquivo'}</button></div>
       </form>
     </section>
-    {entries !== null && <LogRecords entries={entries} />}
+    {entries !== null && file && <>
+      <LogDiagnostics entries={entries} file={file} />
+      <LogRecords entries={entries} />
+    </>}
     </>
   )
 }

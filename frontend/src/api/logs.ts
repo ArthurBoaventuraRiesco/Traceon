@@ -22,14 +22,15 @@ function isLogEntry(value: unknown): value is LogEntry {
     && typeof entry.message === 'string'
 }
 
-export async function analyzeLog(file: File): Promise<LogEntry[]> {
+export async function postLog(file: File, path: string, fields: Record<string, string> = {}): Promise<Response> {
   const validation = validateLogFile(file)
   if (validation) throw new Error(validation)
   const body = new FormData()
   body.append('file', file)
+  for (const [key, value] of Object.entries(fields)) body.append(key, value)
   let response: Response
   try {
-    response = await fetch('/api/logs/analyze', {
+    response = await fetch(path, {
       method: 'POST', body, signal: AbortSignal.timeout(30000),
     })
   } catch {
@@ -43,6 +44,11 @@ export async function analyzeLog(file: File): Promise<LogEntry[]> {
     }
     throw new Error('Não foi possível analisar o arquivo (HTTP ' + response.status + ').')
   }
+  return response
+}
+
+export async function analyzeLog(file: File): Promise<LogEntry[]> {
+  const response = await postLog(file, '/api/logs/analyze')
   const entries: unknown = await response.json().catch(() => null)
   if (!Array.isArray(entries) || !entries.every(isLogEntry)) {
     throw new Error('A API retornou uma resposta inesperada.')
