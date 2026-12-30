@@ -53,7 +53,7 @@ export function LogUpload() {
     </section>
     {entries !== null && file && <>
       <LogDiagnostics entries={entries} file={file} />
-      <LogRecords entries={entries} />
+      <LogRecords entries={entries} file={file} />
     </>}
     </>
   )
